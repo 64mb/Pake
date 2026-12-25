@@ -36,7 +36,7 @@ jobs:
           test "${#packages[@]}" -eq 1
           test "$(dpkg-deb -f "${packages[0]}" Architecture)" = amd64
           dpkg-deb -x "${packages[0]}" deb
-          install -Dm755 deb/usr/bin/sakhtv build/files/bin/sakhtv
+          install -Dm755 deb/usr/bin/pake-sakhtv build/files/bin/sakhtv
           icon=$(find deb/usr/share/icons/hicolor -iname '*.png' | sort -V | tail -n 1)
           test -n "$icon"
           size=$(identify -format '%w' "$icon")
