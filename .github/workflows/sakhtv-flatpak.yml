@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       APP_ID: ru.sakhtv.SakhTV
-      SOURCE_RUN: "51865069626"
+      SOURCE_RUN: "51866225249"
     steps:
       - name: Download SakhTV Linux build
         env:
@@ -69,6 +69,7 @@ jobs:
           [Application]
           name=$APP_ID
           runtime=org.gnome.Platform/x86_64/51
+          sdk=org.gnome.Sdk/x86_64/51
           command=sakhtv
 
           [Context]
@@ -80,7 +81,7 @@ jobs:
           flatpak build-export --arch=x86_64 repo build stable
           flatpak build-bundle --arch=x86_64 --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo SakhTV-1.0.0-x86_64.flatpak "$APP_ID" stable
           flatpak install --user --noninteractive -y ./SakhTV-1.0.0-x86_64.flatpak
-          flatpak info --user "$APP_ID"
+          test "$(flatpak info --user --show-ref "$APP_ID")" = "app/$APP_ID/x86_64/stable"
           readelf -h build/files/bin/sakhtv | grep 'Advanced Micro Devices X86-64'
           flatpak run --command=sh "$APP_ID" -c 'ldd /app/bin/sakhtv' | tee libraries.log
           if grep -F 'not found' libraries.log; then exit 1; fi
