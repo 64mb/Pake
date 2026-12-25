@@ -59,7 +59,7 @@ jobs:
             <name>SakhTV</name>
             <summary>Desktop app for sakhtv.ru</summary>
             <metadata_license>CC0-1.0</metadata_license>
-            <project_license>MIT</project_license>
+            <project_license>GPL-3.0-or-later</project_license>
             <description><p>Open sakhtv.ru in a dedicated desktop window.</p></description>
             <launchable type="desktop-id">$APP_ID.desktop</launchable>
             <url type="homepage">https://sakhtv.ru/</url>
