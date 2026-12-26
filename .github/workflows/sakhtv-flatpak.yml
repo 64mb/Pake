@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       APP_ID: ru.sakhtv.SakhTV
-      SOURCE_RUN: "51866225249"
+      SOURCE_RUN: "51868340691"
     steps:
       - name: Download SakhTV Linux build
         env:
@@ -36,7 +36,7 @@ jobs:
           test "${#packages[@]}" -eq 1
           test "$(dpkg-deb -f "${packages[0]}" Architecture)" = amd64
           dpkg-deb -x "${packages[0]}" deb
-          install -Dm755 deb/usr/bin/pake-sakhtv build/files/bin/sakhtv
+          install -Dm755 deb/usr/bin/pake-sakh-tv build/files/bin/sakhtv
           icon=$(find deb/usr/share/icons/hicolor -iname '*.png' | sort -V | tail -n 1)
           test -n "$icon"
           size=$(identify -format '%w' "$icon")
@@ -45,7 +45,7 @@ jobs:
           cat > "build/files/share/applications/$APP_ID.desktop" <<DESKTOP
           [Desktop Entry]
           Type=Application
-          Name=SakhTV
+          Name=Sakh.TV
           Exec=sakhtv
           Icon=$APP_ID
           Categories=AudioVideo;Video;
@@ -56,7 +56,7 @@ jobs:
           <?xml version="1.0" encoding="UTF-8"?>
           <component type="desktop-application">
             <id>$APP_ID</id>
-            <name>SakhTV</name>
+            <name>Sakh.TV</name>
             <summary>Desktop app for sakhtv.ru</summary>
             <metadata_license>CC0-1.0</metadata_license>
             <project_license>GPL-3.0-or-later</project_license>
@@ -79,8 +79,8 @@ jobs:
           METADATA
           flatpak build-finish --command=sakhtv build
           flatpak build-export --arch=x86_64 repo build stable
-          flatpak build-bundle --arch=x86_64 --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo SakhTV-1.0.0-x86_64.flatpak "$APP_ID" stable
-          flatpak install --user --noninteractive -y ./SakhTV-1.0.0-x86_64.flatpak
+          flatpak build-bundle --arch=x86_64 --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo SakhTV-1.0.1-x86_64.flatpak "$APP_ID" stable
+          flatpak install --user --noninteractive -y ./SakhTV-1.0.1-x86_64.flatpak
           test "$(flatpak info --user --show-ref "$APP_ID")" = "app/$APP_ID/x86_64/stable"
           readelf -h build/files/bin/sakhtv | grep 'Advanced Micro Devices X86-64'
           flatpak run --command=sh "$APP_ID" -c 'ldd /app/bin/sakhtv' | tee libraries.log
@@ -90,5 +90,5 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: SakhTV-flatpak-x86_64
-          path: SakhTV-1.0.0-x86_64.flatpak
+          path: SakhTV-1.0.1-x86_64.flatpak
           if-no-files-found: error
