@@ -107,7 +107,9 @@ for (const target of ["html", "body", "#player"]) {
         viewport: { width: 900, height: 600 },
       });
       await page.setContent(`
-        <style>body{margin:0}main{transform:translateZ(0);overflow:hidden;width:400px;height:250px}#player{position:relative;width:100vw;height:100vh;background:#222}
+        <style>body{margin:0}
+        ${target === "#player" ? "main{transform:translateZ(0);overflow:hidden;width:400px;height:250px}" : ""}
+        #player{position:relative;width:100vw;height:100vh;background:#222}
         video{width:100%;height:100%}#preview{width:80px;height:45px;position:fixed;top:0;right:0}#controls{position:absolute;bottom:20px;left:20px;z-index:10}</style>
         <main><section id="player"><video></video><button id="controls">Pause</button></section></main><video id="preview"></video>`);
       await page.evaluate(() => {
