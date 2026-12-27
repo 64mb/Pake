@@ -33,17 +33,27 @@
 
     const appWindow = window.__PAKE_NATIVE__.window.getCurrentWindow();
     let fullscreenElement = null;
-    let actualFullscreenElement = null;
-    let originalStyles = null;
-    let originalParent = null;
-    let originalNextSibling = null;
-    let wasInBody = false;
     let monitorId = null;
+    let fullscreenAncestors = [];
 
     if (!document.getElementById("pake-fullscreen-style")) {
       const css = `
       body.pake-fullscreen-active {
         overflow: hidden !important;
+      }
+      .pake-fullscreen-ancestor {
+        transform: none !important;
+        translate: none !important;
+        rotate: none !important;
+        scale: none !important;
+        filter: none !important;
+        backdrop-filter: none !important;
+        perspective: none !important;
+        contain: none !important;
+        content-visibility: visible !important;
+        will-change: auto !important;
+        clip-path: none !important;
+        overflow: visible !important;
       }
       .pake-fullscreen-element {
         position: fixed !important;
@@ -100,41 +110,13 @@
       // rejection must leave the original player and its controls untouched.
       return appWindow.setFullscreen(true).then(() => {
         fullscreenElement = element;
-        // Preserve the requested subtree. Extracting a video from a document
-        // fullscreen request separates it from its controls and overlays.
-        const targetElement = element;
-        actualFullscreenElement = element;
-
-        originalStyles = {
-          position: targetElement.style.position,
-          top: targetElement.style.top,
-          left: targetElement.style.left,
-          width: targetElement.style.width,
-          height: targetElement.style.height,
-          maxWidth: targetElement.style.maxWidth,
-          maxHeight: targetElement.style.maxHeight,
-          margin: targetElement.style.margin,
-          padding: targetElement.style.padding,
-          zIndex: targetElement.style.zIndex,
-          background: targetElement.style.background,
-          objectFit: targetElement.style.objectFit,
-        };
-
-        wasInBody =
-          targetElement === document.documentElement ||
-          targetElement === document.body ||
-          targetElement.parentNode === document.body;
-        if (!wasInBody) {
-          originalParent = targetElement.parentNode;
-          originalNextSibling = targetElement.nextSibling;
+        // keep the player connected to its original parent to preserve playback
+        for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+          parent.classList.add("pake-fullscreen-ancestor");
+          fullscreenAncestors.push(parent);
         }
-
-        targetElement.classList.add("pake-fullscreen-element");
+        element.classList.add("pake-fullscreen-element");
         document.body.classList.add("pake-fullscreen-active");
-
-        if (!wasInBody) {
-          document.body.appendChild(targetElement);
-        }
 
         startFullscreenMonitor();
         const event = new Event("fullscreenchange", { bubbles: true });
@@ -157,34 +139,13 @@
       stopFullscreenMonitor();
 
       const exitingElement = fullscreenElement;
-      const targetElement = actualFullscreenElement;
-
-      targetElement.classList.remove("pake-fullscreen-element");
+      exitingElement.classList.remove("pake-fullscreen-element");
+      for (const ancestor of fullscreenAncestors) {
+        ancestor.classList.remove("pake-fullscreen-ancestor");
+      }
+      fullscreenAncestors = [];
       document.body.classList.remove("pake-fullscreen-active");
-
-      if (originalStyles) {
-        Object.keys(originalStyles).forEach((key) => {
-          targetElement.style[key] = originalStyles[key];
-        });
-      }
-
-      if (!wasInBody && originalParent) {
-        if (
-          originalNextSibling &&
-          originalNextSibling.parentNode === originalParent
-        ) {
-          originalParent.insertBefore(targetElement, originalNextSibling);
-        } else if (originalParent.isConnected) {
-          originalParent.appendChild(targetElement);
-        }
-      }
-
       fullscreenElement = null;
-      actualFullscreenElement = null;
-      originalStyles = null;
-      originalParent = null;
-      originalNextSibling = null;
-      wasInBody = false;
 
       return appWindow.setFullscreen(false).then(() => {
         const event = new Event("fullscreenchange", { bubbles: true });

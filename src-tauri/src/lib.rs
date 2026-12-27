@@ -622,7 +622,9 @@ pub fn run_app() {
     });
 
     let is_popover = pake_config.is_popover();
-    let show_system_tray = pake_config.show_system_tray();
+    let use_sakhtv_tray = cfg!(any(target_os = "linux", target_os = "windows"))
+        && pake_config.windows[0].url == "https://sakhtv.ru/";
+    let show_system_tray = pake_config.show_system_tray() || use_sakhtv_tray;
     let hide_on_close = pake_config.windows[0].hide_on_close || is_popover;
     let remember_url = pake_config.windows[0].remembers_last_url();
     let activation_shortcut = pake_config.windows[0].activation_shortcut.clone();
@@ -819,6 +821,7 @@ pub fn run_app() {
             set_system_tray(
                 app.app_handle(),
                 show_system_tray,
+                use_sakhtv_tray,
                 &pake_config.system_tray_path,
                 pake_config.system_tray_resource.as_deref(),
                 init_fullscreen,

@@ -619,6 +619,7 @@ fn position_companion_window_under_tray(app: &AppHandle, rect: tauri::Rect) {
 pub fn set_system_tray(
     app: &AppHandle,
     show_system_tray: bool,
+    use_sakhtv_tray: bool,
     tray_icon_path: &str,
     tray_icon_resource: Option<&str>,
     _init_fullscreen: bool,
@@ -922,6 +923,14 @@ pub fn set_system_tray(
         tauri::image::Image::from_path(tray_icon_path)
             .ok()
             .or_else(|| app.default_window_icon().cloned())
+    };
+
+    let resolved_icon = if use_sakhtv_tray {
+        Some(tauri::image::Image::from_bytes(include_bytes!(
+            "../../assets/sakhtv-tray.png"
+        ))?)
+    } else {
+        resolved_icon
     };
 
     if let Some(icon) = resolved_icon {

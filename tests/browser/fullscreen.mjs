@@ -107,9 +107,9 @@ for (const target of ["html", "body", "#player"]) {
         viewport: { width: 900, height: 600 },
       });
       await page.setContent(`
-        <style>body{margin:0}#player{position:relative;width:100vw;height:100vh;background:#222}
+        <style>body{margin:0}main{transform:translateZ(0);overflow:hidden;width:400px;height:250px}#player{position:relative;width:100vw;height:100vh;background:#222}
         video{width:100%;height:100%}#preview{width:80px;height:45px;position:fixed;top:0;right:0}#controls{position:absolute;bottom:20px;left:20px;z-index:10}</style>
-        <section id="player"><video></video><button id="controls">Pause</button></section><video id="preview"></video>`);
+        <main><section id="player"><video></video><button id="controls">Pause</button></section></main><video id="preview"></video>`);
       await page.evaluate(() => {
         // The polyfill is for Linux; on macOS the engine's own is kept.
         Object.defineProperty(navigator, "platform", { value: "Linux x86_64" });
@@ -143,6 +143,7 @@ for (const target of ["html", "body", "#player"]) {
             const rect = controls.getBoundingClientRect();
             return (
               document.fullscreenElement === document.querySelector(selector) &&
+              player.parentElement?.tagName === "MAIN" &&
               player.contains(document.querySelector("video")) &&
               document.elementFromPoint(
                 rect.x + rect.width / 2,
@@ -168,6 +169,7 @@ for (const target of ["html", "body", "#player"]) {
         );
         assert.equal(await page.locator("#player > video").count(), 1);
         assert.equal(await page.locator(".pake-fullscreen-element").count(), 0);
+        assert.equal(await page.locator(".pake-fullscreen-ancestor").count(), 0);
         assert.equal(
           await page.evaluate(
             () => document.body.parentElement === document.documentElement,
