@@ -1272,6 +1272,12 @@ fn build_window(
         .initialization_script_for_all_frames(include_str!("../inject/auth.js"))
         .initialization_script_for_all_frames(include_str!("../inject/frame_links.js"));
 
+    #[cfg(target_os = "linux")]
+    if window_config.url == "https://sakhtv.ru/" {
+        window_builder = window_builder
+            .initialization_script_for_all_frames(include_str!("../inject/sakhtv_media.js"));
+    }
+
     // find.js is opt-in via --enable-find and no-ops at runtime when disabled,
     // so only inject its ~700 lines when the feature is on. Avoids parsing the
     // find UI on every page load in the common (find-off) case. Matches the
